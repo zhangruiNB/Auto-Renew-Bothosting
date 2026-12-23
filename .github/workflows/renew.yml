@@ -1,13 +1,13 @@
 name: Auto Renew Bot-hosting
 
 on:
-  schedule:
-    - cron: '00 22 */2 * *' # 每天UTC 1点 (北京时间9点, 一般都会推迟),自行根据服务到期时间调整
-  workflow_dispatch:
+  repository_dispatch:
+    types: [active_cron] # 支持被 Cloudflare 外部秒级唤醒，解决 GitHub 定时延迟慢的问题
+  workflow_dispatch: # 保留手动触发按钮
 
 jobs:
   Renew-bot:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     permissions:
       actions: write
       contents: read
@@ -38,6 +38,11 @@ jobs:
         env:
           EMAIL: ${{ secrets.EMAIL }}
           PASSWORD: ${{ secrets.PASSWORD }}
+          # true 时每次都用邮箱+密码登录（SESSION_TOKEN 指向别的账号时用它兜底）
+          FORCE_PASSWORD_LOGIN: ${{ secrets.FORCE_PASSWORD_LOGIN || 'true' }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          SESSION_TOKEN: ${{ secrets.SESSION_TOKEN }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: |
